@@ -1,115 +1,75 @@
-<p align="center">
-  <img src="resources/com/digitalignite/modbuslens/res/logo_720.png" alt="DIGITAL IGNITE" width="320">
-</p>
+# ModbusLens
 
-<h1 align="center">ModbusLens</h1>
+**Modbus TCP for Windows** · Free tool by [DIGITAL IGNITE](https://www.di-morocco.com)
 
-<p align="center">
-  <b>Modbus TCP client, frame analyser, scanner and simulator for Windows</b><br>
-  A free tool by <a href="https://www.di-morocco.com">DIGITAL IGNITE</a>
-</p>
+Compare a Modbus register value with the bytes that represent it. ModbusLens combines a TCP client, a server simulator and a frame decoder so you can test a register map or demonstrate polling without a physical PLC.
 
----
-
-## About
-
-**ModbusLens** is a **free tool developed by DIGITAL IGNITE to help engineers test industrial protocols**, in
-this case **Modbus TCP**.
-
-It sends every public Modbus function, explains every frame **byte by byte**, finds devices and their register
-maps on the network, and includes a Modbus TCP slave simulator for training and testing. It is meant for
-automation and instrumentation engineers, commissioning teams, trainers and OT security assessors.
-
-![Client](docs/client-values.png)
-
-## Features
-
-### Modbus TCP client (master)
-- **Every public function code:**
-
-  | FC | Function | FC | Function |
-  |---|---|---|---|
-  | 01 | Read Coils | 15 | Write Multiple Coils |
-  | 02 | Read Discrete Inputs | 16 | Write Multiple Registers |
-  | 03 | Read Holding Registers | 17 | Report Server ID |
-  | 04 | Read Input Registers | 20 | Read File Record |
-  | 05 | Write Single Coil | 21 | Write File Record |
-  | 06 | Write Single Register | 22 | Mask Write Register |
-  | 07 | Read Exception Status | 23 | Read/Write Multiple Registers |
-  | 08 | Diagnostics (all sub-functions) | 24 | Read FIFO Queue |
-  | 11 | Get Comm Event Counter | 43/14 | Read Device Identification |
-  | 12 | Get Comm Event Log | 43/13 | CANopen General Reference |
-
-- **Custom / raw PDU** for user-defined function codes (65-72, 100-110) and deliberately malformed tests
-- A live preview of the exact frame before it is sent
-- Polling at a chosen interval
-- Each address also shown in 1-based notation (e.g. PDU address 0 = 40001)
-- Values decoded as UINT16, INT16, hex, binary, ASCII, **Float32, INT32, UINT32** in the four word orders
-  (ABCD, CDAB, BADC, DCBA)
-- Transaction log with round-trip time and CSV export
-
-### Frame analysis and explanation
-- Every request and response explained **field by field**: MBAP header, function code, addresses, quantities,
-  byte counts, values and exception codes
-- Bytes colour-coded by field, with a tooltip on each byte
-- Checks against the specification: wrong lengths, byte counts, quantity limits, coil values, non-echoed writes
-- Each exception code explained with its likely cause
-
-![Frame analysis](docs/frame-analysis.png)
-
-### Discovery
-- **Network scan** of TCP 502 (ranges like `10.0.0.1-254` or `10.0.0.0/24`), with optional device identification
-- **Unit ID scan** behind Modbus gateways (1-247)
-- **Device identification** (FC43/14 basic, regular and extended)
-- **Register map probe** of the four data tables, read-only, with exact readable ranges and CSV export
-
-![Register map](docs/register-map.png)
-
-### Slave simulator
-- Modbus TCP server implementing every function above
-- Editable coils, discrete inputs, input and holding registers, and device identification
-- Mapped-size limit (exception 02 beyond it), unit ID filter, **forced exceptions**, response delay
-- Animated values (sine, ramp, float) for live polling demos
-- Decoded log of every frame received and sent
-
-![Simulator](docs/simulator.png)
-
-### Frame decoder
-- Paste any **Modbus TCP** or **Modbus RTU** frame and get the full explanation (the RTU CRC is checked)
-
-> ⚠️ **Use with care:** write functions (05, 06, 15, 16, 21, 22, 23 and raw PDUs) are sent directly to the
-> device you target and can change real outputs and set-points. Check the IP address, unit ID and address
-> before sending, and use the built-in simulator for training.
+[Download the latest Windows installer](../../releases/latest) · [All releases](../../releases) · [Quick start](#quick-start) · [Features](#features)
 
 ## Installation
 
-1. Download the latest `ModbusLens-x.y.z.msi` from the [Releases](../../releases) page.
-2. Run the installer (Next → Next → Install). Administrator rights are needed to install into *Program Files*.
-3. Start **ModbusLens** from the Start menu (group *DIGITAL IGNITE*) or the desktop shortcut.
+**System requirements** — Windows 10 or 11 (64-bit).
 
-**Requirements:** Windows 10 or 11, 64-bit. The Java runtime is included in the installer.
+1. Open the [latest release](../../releases/latest) and download the **ModbusLens** file ending in `.msi` under **Assets**.
+2. Run the installer and follow the prompts.
+3. Open **ModbusLens** from the Windows Start menu.
 
 ## Quick start
 
-1. **Simulator** page: click **Start server**. Port 502 is the default; use another port such as 5020 if 502 is
-   already taken.
-2. **Client** page: enter `127.0.0.1`, the same port and unit ID 1, then click **Connect**.
-3. Choose *FC03 Read Holding Registers* and click **Send request**.
-4. Open the **Frame analysis** tab to see each byte explained.
+1. Open **Simulator** and click **Start server**. Use port `502` or choose `5020` if the default port is busy.
+2. In **Client**, enter `127.0.0.1`, the same port and unit ID `1`. Click **Connect**.
+3. Select **FC03 – Read Holding Registers** and click **Send request**.
+4. In **Frame analysis**, compare the requested address and quantity with the byte count and values in the response.
+5. Change a holding register in the simulator and repeat the read. Look for the bytes that changed.
+
+**Working with equipment** — Write requests can change physical outputs and setpoints. Verify the connected device, unit ID, address and value before an authorized write.
+
+## Features
+
+| Tool | What you can check |
+| --- | --- |
+| **TCP client** | Preview requests, set the polling interval and review round-trip times in the transaction log. |
+| **Frame analysis** | Hover over color-coded bytes to inspect the MBAP header, function code, addresses, quantities, values and exceptions. |
+| **Frame decoder** | Paste a TCP or RTU frame for a field-by-field explanation. The decoder also checks the RTU frame CRC. |
+| **Register map** | Review device identification, gateway unit IDs and readable ranges for coils, discrete inputs, input registers and holding registers. |
+| **Simulator** | Edit values and device identification, generate changing signals, and simulate delayed responses and exceptions. |
+| **CSV export** | Save the transaction log or register map for your test records. |
+
+### Interpreting register values
+
+- **Addressing** — The first holding register appears as protocol address `0` and reference `40001`.
+- **16-bit values** — Compare signed and unsigned integers, hexadecimal, binary and ASCII.
+- **32-bit values** — Interpret two registers as `Float32`, `INT32` or `UINT32`. Compare the byte arrangements `ABCD`, `CDAB`, `BADC` and `DCBA`.
+
+### Frame checks
+
+The analyzer checks lengths, byte counts, quantities, coil values and write confirmations. When a device returns an exception, the analyzer explains the code and its likely cause.
+
+### Function codes
+
+The client and simulator support the functions below. Codes are shown in decimal.
+
+| Code | Function | Code | Function |
+| --- | --- | --- | --- |
+| 01 | Read Coils | 15 | Write Multiple Coils |
+| 02 | Read Discrete Inputs | 16 | Write Multiple Registers |
+| 03 | Read Holding Registers | 17 | Report Server ID |
+| 04 | Read Input Registers | 20 | Read File Record |
+| 05 | Write Single Coil | 21 | Write File Record |
+| 06 | Write Single Register | 22 | Mask Write Register |
+| 07 | Read Exception Status | 23 | Read/Write Multiple Registers |
+| 08 | Diagnostics | 24 | Read FIFO Queue |
+| 11 | Get Comm Event Counter | 43/14 | Read Device Identification |
+| 12 | Get Comm Event Log | 43/13 | CANopen General Reference |
 
 ## About DIGITAL IGNITE
 
-DIGITAL IGNITE builds software for industrial and power-utility environments: OT/ICS cybersecurity, substation
-automation and energy tools. ModbusLens is part of a family of free tools for testing industrial protocols,
-alongside **IEC850Lens** (IEC 61850) and **IEC104Lens** (IEC 60870-5-104).
+DIGITAL IGNITE develops software for substation automation, energy management and industrial cybersecurity.
 
-| | |
-|---|---|
-| 🌐 Website | [www.di-morocco.com](https://www.di-morocco.com) |
-| ✉️ Email | [contact@di-morocco.com](mailto:contact@di-morocco.com) |
-| 💼 LinkedIn | [linkedin.com/company/digitignite](https://www.linkedin.com/company/digitignite/) |
-| ▶️ YouTube | [@DIGITALIGNITE-MA](https://www.youtube.com/@DIGITALIGNITE-MA) |
+Other free protocol tools from DIGITAL IGNITE include **IEC850Lens** (IEC 61850), **IEC104Lens** (IEC 60870-5-104), and **DNP3Lens** (DNP3).
+
+[Website](https://www.di-morocco.com) · [contact@di-morocco.com](mailto:contact@di-morocco.com) · [LinkedIn](https://www.linkedin.com/company/digitignite/) · [YouTube](https://www.youtube.com/@DIGITALIGNITE-MA)
 
 ---
 
-<p align="center">© 2026 DIGITAL IGNITE. All rights reserved.</p>
+© 2026 DIGITAL IGNITE. All rights reserved.
